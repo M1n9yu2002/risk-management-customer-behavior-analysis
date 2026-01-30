@@ -1,0 +1,268 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{248,248,248}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.94,0.16,0.16}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\BuiltInTok}[1]{#1}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.64,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\ImportTok}[1]{#1}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Targeted Risk Management Initiative - Customer Analysis},
+  pdfauthor={Student ID: 2708591},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Targeted Risk Management Initiative - Customer Analysis}
+\author{Student ID: 2708591}
+\date{2026-01-30}
+
+\begin{document}
+\maketitle
+
+\subsection{1.
+數據載入與預處理}\label{ux6578ux64daux8f09ux5165ux8207ux9810ux8655ux7406}
+
+載入 \texttt{Trading\ Data\ 1000\ Customers\ v3.csv}
+數據集，並將日期欄位轉換為正確的時間格式。
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# 讀取 CSV 數據}
+\NormalTok{df }\OtherTok{\textless{}{-}} \FunctionTok{read.csv}\NormalTok{(}\StringTok{"Trading Data 1000 Customers v3.csv"}\NormalTok{)}
+
+\CommentTok{\# 轉換日期格式}
+\NormalTok{df}\SpecialCharTok{$}\NormalTok{Date }\OtherTok{\textless{}{-}} \FunctionTok{as.Date}\NormalTok{(df}\SpecialCharTok{$}\NormalTok{Date)}
+
+\CommentTok{\# 預覽數據前五筆}
+\FunctionTok{head}\NormalTok{(df, }\DecValTok{5}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##         Date Customer_ID Activity Ticker Order_Type Prev_Close Open_Price
+## 1 2025-01-10       C0001  Deposit                 -       0.00       0.00
+## 2 2025-01-14       C0001      Buy   TSLA     Market     267.65     266.56
+## 3 2025-03-10       C0001  Deposit                 -       0.00       0.00
+## 4 2025-03-17       C0001      Buy   NVDA     Market     117.02     116.99
+## 5 2025-05-01       C0001      Buy   NVDA     Market     138.41     138.04
+##   Exec_Price Quantity Total_Value Cash_Balance
+## 1       0.00        0    25000.00     25000.00
+## 2     256.13       11     2817.43     22182.57
+## 3       0.00        0     2000.00     24182.57
+## 4     116.88       49     5727.12     18455.45
+## 5     143.93       29     4173.97     14281.48
+\end{verbatim}
+
+\subsection{2. 特徵工程 (Feature
+Engineering)}\label{ux7279ux5fb5ux5de5ux7a0b-feature-engineering}
+
+我們計算每位客戶的交易頻率，並定義「高風險操作」：即單筆交易金額佔當時帳戶可用餘額
+50\% 以上的行為。
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{customer\_analysis }\OtherTok{\textless{}{-}}\NormalTok{ df }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{arrange}\NormalTok{(Customer\_ID, Date) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{group\_by}\NormalTok{(Customer\_ID) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{mutate}\NormalTok{(}
+    \CommentTok{\# 還原交易前的餘額：}
+    \CommentTok{\# 如果是 Buy，交易前餘額 = 現有餘額 + 交易金額}
+    \CommentTok{\# 如果是 Sell，交易前餘額 = 現有餘額 {-} 交易金額}
+    \AttributeTok{Prev\_Balance =} \FunctionTok{case\_when}\NormalTok{(}
+\NormalTok{      Activity }\SpecialCharTok{==} \StringTok{"Buy"} \SpecialCharTok{\textasciitilde{}}\NormalTok{ Cash\_Balance }\SpecialCharTok{+}\NormalTok{ Total\_Value,}
+\NormalTok{      Activity }\SpecialCharTok{==} \StringTok{"Sell"} \SpecialCharTok{\textasciitilde{}}\NormalTok{ Cash\_Balance }\SpecialCharTok{{-}}\NormalTok{ Total\_Value,}
+      \ConstantTok{TRUE} \SpecialCharTok{\textasciitilde{}}\NormalTok{ Cash\_Balance}
+\NormalTok{    ),}
+    \CommentTok{\# 計算暴露比例 (Exposure Ratio)}
+    \AttributeTok{Exposure\_Ratio =} \FunctionTok{ifelse}\NormalTok{(Activity }\SpecialCharTok{!=} \StringTok{"Deposit"} \SpecialCharTok{\&}\NormalTok{ Prev\_Balance }\SpecialCharTok{\textgreater{}} \DecValTok{0}\NormalTok{, Total\_Value }\SpecialCharTok{/}\NormalTok{ Prev\_Balance, }\DecValTok{0}\NormalTok{)}
+\NormalTok{  ) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{summarise}\NormalTok{(}
+    \AttributeTok{Total\_Trades =} \FunctionTok{sum}\NormalTok{(Activity }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\StringTok{"Buy"}\NormalTok{, }\StringTok{"Sell"}\NormalTok{)),}
+    \AttributeTok{Total\_Deposited =} \FunctionTok{sum}\NormalTok{(Total\_Value[Activity }\SpecialCharTok{==} \StringTok{"Deposit"}\NormalTok{]),}
+    \AttributeTok{Final\_Balance =} \FunctionTok{last}\NormalTok{(Cash\_Balance),}
+    \CommentTok{\# 統計該客戶有多少次「高比例風險暴露」的交易}
+    \AttributeTok{High\_Exposure\_Events =} \FunctionTok{sum}\NormalTok{(Exposure\_Ratio }\SpecialCharTok{\textgreater{}} \FloatTok{0.5}\NormalTok{, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{),}
+    \AttributeTok{.groups =} \StringTok{\textquotesingle{}drop\textquotesingle{}}
+\NormalTok{  ) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{mutate}\NormalTok{(}
+    \AttributeTok{Net\_PnL =}\NormalTok{ Final\_Balance }\SpecialCharTok{{-}}\NormalTok{ Total\_Deposited,}
+    \AttributeTok{PnL\_Status =} \FunctionTok{ifelse}\NormalTok{(Net\_PnL }\SpecialCharTok{\textgreater{}} \DecValTok{0}\NormalTok{, }\StringTok{"Profit"}\NormalTok{, }\StringTok{"Loss"}\NormalTok{)}
+\NormalTok{  )}
+
+\CommentTok{\# 顯示計算後的客戶指標摘要}
+\FunctionTok{head}\NormalTok{(customer\_analysis)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## # A tibble: 6 x 7
+##   Customer_ID Total_Trades Total_Deposited Final_Balance High_Exposure_Events
+##   <chr>              <int>           <dbl>         <dbl>                <int>
+## 1 C0001                 12           27000        30078.                    2
+## 2 C0002                  4           37000        34086.                    0
+## 3 C0003                  9           27000         9531.                    0
+## 4 C0004                  7           17000         9036.                    0
+## 5 C0005                  7           27000        36366.                    2
+## 6 C0006                  7           16000        10874.                    1
+## # i 2 more variables: Net_PnL <dbl>, PnL_Status <chr>
+\end{verbatim}
+
+\subsection{3. 篩選目標邀請名單 (Target
+Cohort)}\label{ux7be9ux9078ux76eeux6a19ux9080ux8acbux540dux55ae-target-cohort}
+
+我們的篩選邏輯是：從交易最活躍（參與度前 200 名）的用戶中，挑選出 40
+名高風險操作次數最多且虧損較嚴重的客戶。
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# 1. 篩選參與度高的前 200 名活躍用戶}
+\NormalTok{high\_engagement\_users }\OtherTok{\textless{}{-}}\NormalTok{ customer\_analysis }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{arrange}\NormalTok{(}\FunctionTok{desc}\NormalTok{(Total\_Trades)) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{slice}\NormalTok{(}\DecValTok{1}\SpecialCharTok{:}\DecValTok{200}\NormalTok{)}
+
+\CommentTok{\# 2. 從中挑选風險最高（High\_Exposure\_Events 較多）的 40 名用戶}
+\NormalTok{target\_cohort }\OtherTok{\textless{}{-}}\NormalTok{ high\_engagement\_users }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{arrange}\NormalTok{(}\FunctionTok{desc}\NormalTok{(High\_Exposure\_Events), Net\_PnL) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{slice}\NormalTok{(}\DecValTok{1}\SpecialCharTok{:}\DecValTok{40}\NormalTok{)}
+
+\CommentTok{\# 使用表格列出前 10 名建議邀請的名單}
+\NormalTok{target\_cohort }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{select}\NormalTok{(Customer\_ID, Total\_Trades, High\_Exposure\_Events, Net\_PnL) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{head}\NormalTok{(}\DecValTok{10}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## # A tibble: 10 x 4
+##    Customer_ID Total_Trades High_Exposure_Events  Net_PnL
+##    <chr>              <int>                <int>    <dbl>
+##  1 C0908                 20                   19    2071.
+##  2 C0987                 18                   18   -1655.
+##  3 C0949                 19                   18    5811.
+##  4 C0950                 17                   17 -115728.
+##  5 C0971                 18                   17  -49510.
+##  6 C0951                 17                   17  -37061.
+##  7 C0974                 17                   17     693.
+##  8 C0923                 16                   16  -47669.
+##  9 C0961                 16                   16  -18763.
+## 10 C0976                 16                   16   -6601.
+\end{verbatim}
+
+\subsection{4. 數據視覺化
+(Plots)}\label{ux6578ux64daux8996ux89baux5316-plots}
+
+以下圖表展示了整體客戶的分佈以及我們選中的目標群體（以紅圈標示）。
+
+\pandocbounded{\includegraphics[keepaspectratio]{Risk_Management_Analysis_files/figure-latex/plots-1.pdf}}
+\pandocbounded{\includegraphics[keepaspectratio]{Risk_Management_Analysis_files/figure-latex/plots-2.pdf}}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsubsection{分析結論
+(Justification):}\label{ux5206ux6790ux7d50ux8ad6-justification}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{高參與度}：選中的 40
+  名用戶是平台最活躍的交易者，對平台有高貢獻度。
+\item
+  \textbf{高危險性}：這些用戶經常進行「全倉」操作，且數據顯示他們從未使用過止損單，一旦市場波動，容易造成巨大的帳戶損失。
+\item
+  \textbf{教育干預}：透過邀請他們參加課程，可以教授倉位管理與風險對沖技巧，從而延長他們的交易壽命，減少平台流失客戶。
+\end{enumerate}
+
+\end{document}

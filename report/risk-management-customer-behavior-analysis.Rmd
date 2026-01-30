@@ -1,0 +1,225 @@
+---
+title: "Targeted Risk Management Initiative Customer Behavior–Driven Risk Analysis"
+author: Mingyu Wang
+date: "`r Sys.Date()`"
+output:
+  html_document: 
+    toc: true
+    toc_float: true
+  pdf_document: default
+---
+
+```{r setup, include=FALSE}
+# Setup and Load Libraries
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+library(tidyverse)
+library(ggplot2)
+library(scales)
+```
+
+## 1. Data Loading & Pre-processing
+The dataset is designed to capture user-level trading behavior over time.
+Each record reflects a concrete decision point—an order, a deposit, or a position change.
+
+Dates are standardized to ensure that behavioral patterns and financial outcomes
+can be evaluated consistently across time.
+This structure allows us to move beyond isolated transactions
+and examine how risk accumulates through repeated actions.
+
+
+```{r load_data}
+# Read the dataset
+df <- read.csv("Trading Data 1000 Customers v3.csv")
+
+# Convert Date strings to Date objects
+df$Date <- as.Date(df$Date)
+
+# Display the first few records
+head(df, 5)
+```
+
+## 2. Advanced Feature Engineering
+To identify traders who pose elevated risk to both themselves and the platform,
+we translate raw trading activity into a set of behavioral and risk-oriented signals.
+
+These metrics are not intended to predict short-term returns.
+Instead, they serve as proxies for execution discipline, emotional bias,
+and capital management under stress.
+
+
+* **High Exposure**  
+  Trades where a single transaction consumes more than 50% of the available cash balance,
+  indicating concentrated risk-taking and limited margin for error.
+
+* **FOMO Index**  
+  Buy orders executed after the price has increased by more than 3% from the previous close.
+  This captures emotionally driven entry decisions during short-term price surges.
+
+* **Market Reliance**  
+  The proportion of Market orders relative to total orders,
+  reflecting execution aggressiveness and potential exposure to slippage.
+
+* **Reloading Behavior**  
+  Capital deposits made when account balances fall below a critical threshold ($500),
+  often associated with loss-chasing or recovery-driven behavior.
+
+```{r engineering}
+customer_analysis <- df %>%
+  arrange(Customer_ID, Date) %>%
+  group_by(Customer_ID) %>%
+  mutate(
+    # 1. Restore Balance before trade to calculate true exposure
+    Prev_Balance = case_when(
+      Activity == "Buy" ~ Cash_Balance + Total_Value,
+      Activity == "Sell" ~ Cash_Balance - Total_Value,
+      TRUE ~ Cash_Balance
+    ),
+    # 2. Identify FOMO behavior (Price jump > 3% from Prev_Close)
+    Is_FOMO = ifelse(Activity == "Buy" & (Exec_Price / Prev_Close > 1.03), 1, 0),
+    # 3. Identify Reloading (Deposit when balance is low)
+    Is_Reload = ifelse(Activity == "Deposit" & (Cash_Balance - Total_Value < 500), 1, 0)
+  ) %>%
+  summarise(
+    Total_Trades = sum(Activity %in% c("Buy", "Sell")),
+    # Risk Metrics
+    High_Exposure_Events = sum((Total_Value / Prev_Balance) > 0.5 & Activity != "Deposit", na.rm = TRUE),
+    Market_Order_Ratio = sum(Order_Type == "Market") / n(),
+    # Psychological/Behavioral Metrics
+    FOMO_Count = sum(Is_FOMO, na.rm = TRUE),
+    Reload_Count = sum(Is_Reload, na.rm = TRUE),
+    # Financial Performance
+    Total_Deposited = sum(Total_Value[Activity == "Deposit"]),
+    Final_Balance = last(Cash_Balance),
+    .groups = 'drop'
+  ) %>%
+  mutate(
+    Net_PnL = Final_Balance - Total_Deposited,
+    PnL_Status = ifelse(Net_PnL > 0, "Profit", "Loss")
+  )
+
+# Preview the engineered features
+head(customer_analysis)
+```
+
+## 3. Target Cohort Selection
+The analysis first focuses on the 200 most active users,
+representing the platform’s highest engagement and liquidity contributors.
+
+Within this high-potential group,
+we further isolate the 40 users exhibiting the most concerning risk profiles.
+Selection is driven by a combination of frequent high-exposure trades,
+repeated FOMO-driven entries,
+and heavy reliance on Market orders.
+
+This approach deliberately balances business value and risk.
+The goal is not to penalize active users,
+but to identify where targeted intervention is likely to have the greatest impact.
+
+
+```{r selection}
+target_cohort <- customer_analysis %>%
+  arrange(desc(Total_Trades)) %>%
+  slice(1:200) %>%
+  # Sorting by highest exposure events and FOMO count
+  arrange(desc(High_Exposure_Events), desc(FOMO_Count), desc(Market_Order_Ratio)) %>%
+  slice(1:40)
+
+# Display the top 10 candidates for the intervention program
+knitr::kable(head(target_cohort %>% 
+             select(Customer_ID, Total_Trades, High_Exposure_Events, FOMO_Count, Market_Order_Ratio, Net_PnL), 10))
+```
+
+## 4. Visualizations
+
+### 4.1 Risk Exposure vs. FOMO Behavior
+This figure illustrates how aggressive position sizing
+often coincides with emotionally driven buying behavior.
+
+The red-circled users represent the selected cohort.
+Their clustering pattern highlights how exposure concentration and FOMO
+tend to reinforce each other,
+creating compounding behavioral and financial risk.
+
+
+```{r plot_fomo, echo=FALSE}
+ggplot(customer_analysis, aes(x = High_Exposure_Events, y = FOMO_Count)) +
+  geom_point(aes(color = PnL_Status), alpha = 0.5) +
+  geom_point(data = target_cohort, color = "red", size = 4, shape = 1, stroke = 1.5) +
+  theme_minimal() +
+  labs(title = "Risk Exposure vs. FOMO Index",
+       subtitle = "Red circles: Target cohort identified for the Risk Management Course",
+       x = "High Exposure Events (Trades > 50% Balance)",
+       y = "FOMO Buy Count (Buying Price Jumps)")
+```
+
+### 4.2 Profit & Loss Analysis
+The following chart presents the net financial outcomes of the selected cohort.
+
+While not all users incur losses,
+the distribution reveals significant downside volatility.
+This dispersion underscores the need for targeted risk intervention,
+rather than broad, platform-wide controls that may dilute effectiveness.
+
+
+```{r plot_pnl, echo=FALSE}
+ggplot(target_cohort, aes(x = reorder(Customer_ID, Net_PnL), y = Net_PnL)) +
+  geom_bar(stat = "identity", fill = "steelblue") +
+  coord_flip() +
+  theme_minimal() +
+  labs(title = "Net Profit & Loss of the Selected Cohort",
+       x = "Customer ID",
+       y = "Net Profit or Loss ($)")
+```
+
+---
+
+## 5. Conclusion & Justification
+
+### Rationale for Cohort Selection
+The selected 40 users form a high-impact segment of the platform.
+They contribute substantial trading volume and liquidity,
+yet their behavior reveals elevated concentration risk
+and persistent emotional bias.
+
+Frequent oversized positions, combined with FOMO-driven entries
+and heavy use of Market orders,
+suggest execution patterns that amplify losses
+and accelerate capital drawdowns.
+These dynamics increase both individual account failure risk
+and aggregate platform volatility.
+
+
+### Impact on Customer Lifetime Value (CLV)
+Targeted inclusion of this cohort in a structured risk management education program
+is expected to produce measurable long-term benefits.
+
+Specifically, such intervention can:\n
+
+1. **Reduce Churn**  
+   By preventing extreme loss events that often lead to abrupt account abandonment.
+
+2. **Promote Sustainable Trading Behavior**  
+   Through improved execution discipline,
+   including the use of limit orders and predefined risk controls.
+
+3. **Mitigate Platform-Level Risk**  
+   By lowering equity volatility driven by concentrated user losses,
+   thereby stabilizing overall system dynamics.
+
+
+### Strategic Considerations and Open Questions
+This analysis raises several questions relevant to platform-level risk policy
+and future product design.
+
+1. **Behavioral Intervention**  
+   How effective can automated alerts or friction mechanisms be
+   in mitigating FOMO-driven behavior during high-volatility periods?
+
+2. **Execution Discipline**  
+   To what extent can encouraging limit order usage
+   materially reduce downside risk under stressed market conditions?
+
+3. **Capital Preservation**  
+   What are the long-term survival implications
+   of repeated trades exceeding 50% account exposure,
+   and where should platforms draw intervention thresholds?
